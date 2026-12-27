@@ -4,3 +4,5 @@
 *.glsl text eol=lf
 # Compiled SPIR-V is binary and committed (regenerate with `cargo xtask shaders`).
 *.spv binary
+# Test fixtures are compared byte-for-byte by `cargo xtask fixtures --check`; never convert.
+tests/data/** -text

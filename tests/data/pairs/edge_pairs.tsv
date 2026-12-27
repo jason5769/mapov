@@ -1,0 +1,33 @@
+id	category	query_len	target_len	description
+identical_150	basic	150	150	query == target
+mismatch_1	basic	150	150	one substitution at offset 75
+insertion_1	basic	151	150	1 bp insertion at offset 75
+deletion_1	basic	149	150	1 bp deletion at offset 75
+query_has_n	ambiguity	150	150	N at query offsets 10, 75, 140
+target_has_n	ambiguity	150	150	N at target offset 30
+query_all_n	ambiguity	150	150	query is 150 x N
+query_lowercase	ambiguity	150	150	lowercase query
+query_empty	degenerate	0	150	zero-length query
+target_empty	degenerate	150	0	zero-length target
+both_empty	degenerate	0	0	both zero-length
+query_one_base	degenerate	1	150	1 bp query
+homopolymer_del	tie_breaking	119	120	1 A deleted from a 20 x A run: equivalent gap positions
+dinucleotide_del	tie_breaking	128	130	one AC unit deleted from (AC)x15: equivalent gap positions
+query_at_target_start	boundary	150	300	query = target[0..150]
+query_at_target_end	boundary	150	300	query = target[150..300]
+query_inside_target	boundary	150	400	query = target[100..250]
+query_longer_than_target	boundary	150	100	25 bp random flanks around the full target
+revcomp	strand	150	150	query is the reverse complement of target
+complement_only	strand	150	150	query is the complement (not reversed): near-zero local score expected
+deletion_8	band	292	300	8 bp deletion at offset 150
+deletion_16	band	284	300	16 bp deletion at offset 150
+deletion_32	band	268	300	32 bp deletion at offset 150
+deletion_33	band	267	300	33 bp deletion at offset 150
+deletion_64	band	236	300	64 bp deletion at offset 150
+deletion_65	band	235	300	65 bp deletion at offset 150
+insertion_32	band	332	300	32 bp insertion at offset 150
+insertion_65	band	365	300	65 bp insertion at offset 150
+int16_identical_16383	int16_limit	16383	16383	identical; score = len x match crosses i16::MAX at 16384 (match=2) / 32768 (match=1)
+int16_identical_16384	int16_limit	16384	16384	identical; score = len x match crosses i16::MAX at 16384 (match=2) / 32768 (match=1)
+int16_identical_32767	int16_limit	32767	32767	identical; score = len x match crosses i16::MAX at 16384 (match=2) / 32768 (match=1)
+int16_identical_32768	int16_limit	32768	32768	identical; score = len x match crosses i16::MAX at 16384 (match=2) / 32768 (match=1)

@@ -1,0 +1,8 @@
+contig	start	end	name	description
+ctg1	2001	3000	repeat_exact_a	identical to repeat_exact_b
+ctg1	8001	9000	repeat_exact_b	identical to repeat_exact_a
+ctg1	4001	5000	paralog_a	source of paralog_b
+ctg1	11001	12000	paralog_b	copy of paralog_a with 19 substitutions
+ctg1	6001	6030	homopolymer_A30	30 x A
+ctg1	6501	6520	homopolymer_C20	20 x C
+ctg1	14001	14100	n_stretch	100 x N (assembly gap)

@@ -5,6 +5,8 @@
 //!   `spirv-val`, and write `crates/mapov-gpu/spirv/` (+ `manifest.txt`).
 //! - `shaders --check`: recompile into a temporary directory and fail if the committed
 //!   SPIR-V or manifest differs (requires the Vulkan SDK).
+//! - `fixtures`: regenerate the deterministic test data in `tests/data/` (see `fixtures.rs`).
+//! - `fixtures --check`: fail if the committed test data differs from what would be generated.
 //!
 //! SPIR-V is committed so that building mapov (including for Android/iOS) never needs the
 //! Vulkan SDK or a C++ toolchain. Only people who change shaders need the SDK.
@@ -21,6 +23,8 @@ use std::process::{Command, ExitCode};
 
 use sha2::{Digest, Sha256};
 
+mod fixtures;
+
 /// Vulkan version the SPIR-V targets. Must match the project minimum (AGENTS.md §2.4).
 const TARGET_ENV: &str = "vulkan1.1";
 
@@ -36,7 +40,26 @@ fn main() -> ExitCode {
     {
         ["shaders"] => shaders(false),
         ["shaders", "--check"] => shaders(true),
-        _ => Err("usage: cargo xtask shaders [--check]".to_owned()),
+        ["fixtures"] => fixtures::write(&workspace_root()).map(|()| {
+            println!(
+                "wrote {} fixture files under {}",
+                fixtures::generate().len(),
+                fixtures::DATA_DIR
+            );
+        }),
+        ["fixtures", "--check"] => {
+            let stale = fixtures::stale(&workspace_root());
+            if stale.is_empty() {
+                println!("committed fixtures are up to date");
+                Ok(())
+            } else {
+                Err(format!(
+                    "stale fixtures: {}; run `cargo xtask fixtures`",
+                    stale.join(", ")
+                ))
+            }
+        }
+        _ => Err("usage: cargo xtask <shaders|fixtures> [--check]".to_owned()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -47,7 +70,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn workspace_root() -> PathBuf {
+pub(crate) fn workspace_root() -> PathBuf {
     // xtask/ lives directly under the workspace root.
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
