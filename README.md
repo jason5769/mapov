@@ -69,8 +69,9 @@ Not sure about your device? Run `mapov --list-devices` (planned), or look it up 
 
 On first run, mapov tests your GPU, checks its results against the CPU, and disables any
 GPU configuration that gives wrong results or is slower than the CPU.
-- To build from source: the latest stable [Rust toolchain](https://rustup.rs/) and the
-  [Vulkan SDK](https://vulkan.lunarg.com/) (for the shader compiler).
+- To build from source: the latest stable [Rust toolchain](https://rustup.rs/). Compiled
+  shaders are included, so the [Vulkan SDK](https://vulkan.lunarg.com/) is only needed if
+  you modify shaders (then run `cargo xtask shaders`).
 
 ## Installation
 

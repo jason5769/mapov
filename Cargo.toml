@@ -10,6 +10,7 @@ members = [
     "crates/mapov-pipeline",
     "crates/mapov-cli",
     "crates/mapov-eval",
+    "xtask",
 ]
 default-members = ["crates/mapov-cli"]
 
@@ -22,13 +23,7 @@ repository = "https://github.com/jason5769/mapov"
 publish = false
 
 [workspace.dependencies]
-mapov-core = { path = "crates/mapov-core" }
-mapov-io = { path = "crates/mapov-io" }
-mapov-index = { path = "crates/mapov-index" }
-mapov-seed = { path = "crates/mapov-seed" }
-mapov-align-cpu = { path = "crates/mapov-align-cpu" }
-mapov-gpu = { path = "crates/mapov-gpu" }
-mapov-pipeline = { path = "crates/mapov-pipeline" }
+# Internal crates are added here when first used as dependencies (AGENTS.md §4.1).
 
 [workspace.lints.rust]
 missing_docs = "warn"

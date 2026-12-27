@@ -4,3 +4,5 @@
 
 // The only crate where `unsafe` is permitted (AGENTS.md §2.3). Every unsafe block must
 // carry a `// SAFETY:` comment; enforced by `clippy::undocumented_unsafe_blocks`.
+
+pub mod shaders;
