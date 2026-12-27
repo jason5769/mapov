@@ -20,6 +20,26 @@ When no suitable GPU is available it runs on the CPU, with the same results.
 - **Low memory:** reads are streamed in fixed-size batches, so memory use does not grow
   with input size. On devices where CPU and GPU share memory, data is not copied twice.
 - **Reproducible:** the same input gives the same output on every device.
+- **Private by design:** works fully offline; your sequencing data never leaves the device.
+
+## Who is it for?
+
+mapov is designed for places where there is no server, no reliable internet, and no
+NVIDIA GPU — only a laptop or tablet:
+
+- **Inherited disease gene panels** in clinics and field labs (e.g. sickle cell, cystic
+  fibrosis, spinal muscular atrophy), with results reviewed by a genetic counselor or
+  clinician.
+- **Pharmacogenomics panels** to guide drug dosing (e.g. *CYP2C19*, *DPYD*).
+- **Outbreak response in the field** — mapping viral reads (SARS-CoV-2, Ebola, Zika, mpox)
+  next to a portable sequencer.
+- **Antimicrobial resistance** detection in hospital labs with limited resources.
+- **Food safety and agriculture** — foodborne bacteria and crop viruses.
+- **Teaching and remote research** — students' laptops, ships, polar stations, and
+  Apple Silicon or AMD/Intel machines where CUDA tools cannot run.
+
+How mapov is validated for each of these — species, open datasets and tests — is described
+in [`docs/validation-plan.md`](docs/validation-plan.md).
 
 ### Current scope
 
@@ -31,10 +51,24 @@ paired-end reads and long reads are on the roadmap.
 
 ## Requirements
 
-- A GPU with **Vulkan 1.1** or newer drivers (optional — mapov falls back to the CPU).
-  - Windows / Linux: current vendor GPU drivers.
-  - macOS / iPadOS: Vulkan via MoltenVK (bundled).
-  - Android: Android 9+ device with Vulkan 1.1 support.
+- **GPU acceleration requires Vulkan 1.1 or newer.** A GPU is optional: without one,
+  mapov runs on the CPU and produces the same results, only slower.
+- Windows / Linux: current vendor GPU drivers. macOS / iPadOS: Vulkan through MoltenVK
+  (bundled).
+
+### Device support tiers
+
+| Tier | Devices | What to expect |
+| :--- | :--- | :--- |
+| **Supported** | Android devices that launched with Android 10 or newer · iPads with an A12 chip or newer (iPad Air 3rd gen, iPad mini 5th gen, iPad 8th gen and later; M-series recommended) · Intel 6th-gen Core (Skylake) or newer · AMD Ryzen APUs · Apple Silicon Macs · discrete AMD / NVIDIA / Intel GPUs | Tested; GPU acceleration expected to work. |
+| **Best effort** | Older devices whose drivers report Vulkan 1.1 (e.g. Snapdragon 835 / Mali-G71/G72 devices updated to Android 9 or 10) | GPU may work; mapov falls back to a simpler kernel or the CPU if needed. |
+| **CPU only** | Devices without Vulkan 1.1 (e.g. Mali Midgard GPUs, very old integrated graphics) | Runs on the CPU. |
+
+Not sure about your device? Run `mapov --list-devices` (planned), or look it up on
+[gpuinfo.org](https://vulkan.gpuinfo.org/).
+
+On first run, mapov tests your GPU, checks its results against the CPU, and disables any
+GPU configuration that gives wrong results or is slower than the CPU.
 - To build from source: the latest stable [Rust toolchain](https://rustup.rs/) and the
   [Vulkan SDK](https://vulkan.lunarg.com/) (for the shader compiler).
 

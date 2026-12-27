@@ -1,0 +1,19 @@
+[package]
+name = "mapov-cli"
+description = "Command-line interface for mapov; the composition root that wires concrete types together."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "mapov"
+path = "src/main.rs"
+
+[dependencies]
+# Project-internal dependencies are added when first used; allowed directions: AGENTS.md §4.1.
+
+[lints]
+workspace = true

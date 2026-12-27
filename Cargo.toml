@@ -1,0 +1,48 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/mapov-core",
+    "crates/mapov-io",
+    "crates/mapov-index",
+    "crates/mapov-seed",
+    "crates/mapov-align-cpu",
+    "crates/mapov-gpu",
+    "crates/mapov-pipeline",
+    "crates/mapov-cli",
+    "crates/mapov-eval",
+]
+default-members = ["crates/mapov-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+repository = "https://github.com/jason5769/mapov"
+publish = false
+
+[workspace.dependencies]
+mapov-core = { path = "crates/mapov-core" }
+mapov-io = { path = "crates/mapov-io" }
+mapov-index = { path = "crates/mapov-index" }
+mapov-seed = { path = "crates/mapov-seed" }
+mapov-align-cpu = { path = "crates/mapov-align-cpu" }
+mapov-gpu = { path = "crates/mapov-gpu" }
+mapov-pipeline = { path = "crates/mapov-pipeline" }
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+# AGENTS.md §2.3: every unsafe block needs a `// SAFETY:` comment.
+undocumented_unsafe_blocks = "deny"
+# AGENTS.md §5: no unwrap/expect on fallible paths in library code.
+unwrap_used = "warn"
+expect_used = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
