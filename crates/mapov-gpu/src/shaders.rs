@@ -90,8 +90,15 @@ pub const SMOKE_ADD: Shader = Shader {
     spirv: include_bytes!("../spirv/smoke_add.spv"),
 };
 
+/// Banded Gotoh extension, exact `i32`, one invocation per job (task 1.12). Driven by
+/// [`crate::banded::GpuBandedI32`].
+pub const BANDED_I32: Shader = Shader {
+    name: "banded_i32",
+    spirv: include_bytes!("../spirv/banded_i32.spv"),
+};
+
 /// Every embedded shader. The manifest test checks this matches `shaders/*.comp`.
-pub const ALL: &[Shader] = &[SMOKE_ADD];
+pub const ALL: &[Shader] = &[SMOKE_ADD, BANDED_I32];
 
 #[cfg(test)]
 mod tests {

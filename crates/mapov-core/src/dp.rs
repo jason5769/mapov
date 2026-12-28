@@ -105,7 +105,9 @@ impl Band {
     /// Whether interior cell `(i, j)` lies inside the band.
     #[inline]
     pub const fn contains(&self, i: usize, j: usize) -> bool {
-        let d = j as i64 - i as i64 - self.diagonal;
+        // Saturating: any band works, even with an extreme `diagonal`. A saturated
+        // distance is >= 2^63 - 1, far outside any half width, as the exact one would be.
+        let d = (j as i64 - i as i64).saturating_sub(self.diagonal);
         d.unsigned_abs() <= self.half_width as u64
     }
 
@@ -113,9 +115,13 @@ impl Band {
     /// `1..=target_len`; `None` if the row has no in-band cell.
     #[inline]
     pub fn columns(&self, i: usize, target_len: usize) -> Option<(usize, usize)> {
-        let centre = i as i64 + self.diagonal;
-        let lo = (centre - self.half_width as i64).max(1);
-        let hi = (centre + self.half_width as i64).min(target_len as i64);
+        // Saturating arithmetic gives the exact result: a bound that saturates lies
+        // beyond `1..=target_len` on the same side as the exact bound would.
+        let centre = (i as i64).saturating_add(self.diagonal);
+        let lo = centre.saturating_sub(self.half_width as i64).max(1);
+        let hi = centre
+            .saturating_add(self.half_width as i64)
+            .min(target_len as i64);
         // Both bounds are within 1..=target_len here, so the casts are lossless.
         (lo <= hi).then_some((lo as usize, hi as usize))
     }
@@ -263,6 +269,15 @@ mod tests {
         };
         assert_eq!(neg.columns(1, 10), None);
         assert_eq!(neg.columns(4, 10), Some((1, 1)));
+        // Extreme diagonals must not overflow.
+        for diagonal in [i64::MIN, i64::MAX] {
+            let far = Band {
+                diagonal,
+                half_width: u32::MAX,
+            };
+            assert_eq!(far.columns(5, 10), None);
+            assert!(!far.contains(5, 5));
+        }
     }
 
     #[test]

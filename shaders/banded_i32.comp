@@ -1,0 +1,209 @@
+#version 450
+// Banded Gotoh extension, exact int32 arithmetic, one invocation per job ("inter-task").
+//
+// This is a transcription of the recurrence, boundaries and tie-breaking rules in
+// mapov-core/src/dp.rs, and of the CPU fill in mapov-align-cpu/src/dp_fill.rs. Any
+// difference from the CPU reference is a bug in this file (AGENTS.md §2.1); the Level A
+// equivalence tests in crates/mapov-gpu/tests/ hold it to that.
+//
+// Long jobs are split across dispatches by rows (push constants row_begin..row_end) so
+// that no single submission risks a driver timeout (AGENTS.md §4.5). The DP row state
+// lives in the scratch buffer and the running best end cell in the result buffer, so a
+// job continues exactly where the previous dispatch stopped.
+
+layout(local_size_x_id = 0) in; // workgroup size: specialization constant 0
+
+// Scoring scheme (magnitudes, as in ScoringScheme), baked in per pipeline.
+layout(constant_id = 1) const int MATCH = 1;
+layout(constant_id = 2) const int MISMATCH = 4;
+layout(constant_id = 3) const int GAP_OPEN = 6;
+layout(constant_id = 4) const int GAP_EXTEND = 1;
+layout(constant_id = 5) const int AMBIGUOUS = 1;
+
+const int NEG_INF = -1073741824; // dp::NEG_INF  = i32::MIN / 2
+const int REAL_MIN = -536870912; // dp::REAL_MIN = -(1 << 29)
+const uint CODE_N = 4u;          // nt::CODE_N
+const uint MODE_LOCAL = 0u;
+
+// One job; layout mirrors JOB_WORDS in src/banded.rs.
+struct Job {
+    uint q_off;   // byte index of the query's first code in `codes`
+    uint m;       // query length (rows)
+    uint t_off;   // byte index of the target's first code
+    uint n;       // target length (columns)
+    uint mode;    // 0 = local, 1 = semi-global
+    int low_d;    // in-band diagonals j - i are low_d..=high_d (already clipped to
+    int high_d;   //   -m-1..=n+1 on the host; unbanded jobs use -m..=n)
+    uint scratch; // word index of this job's H row (n + 1 words), then its F row
+};
+
+layout(std430, set = 0, binding = 0) readonly buffer Jobs { Job jobs[]; };
+// One byte per base (NtCode), four per word, little-endian.
+layout(std430, set = 0, binding = 1) readonly buffer Codes { uint codes[]; };
+// (score, query_end, target_end, unused) per job: the running best end cell.
+layout(std430, set = 0, binding = 2) buffer Results { ivec4 results[]; };
+layout(std430, set = 0, binding = 3) buffer Scratch { int scratch[]; };
+
+layout(push_constant) uniform Params {
+    uint job_count;
+    uint row_begin; // rows row_begin+1 ..= row_end are computed by this dispatch
+    uint row_end;
+} params;
+
+uint code_at(uint idx) {
+    return (codes[idx >> 2] >> ((idx & 3u) * 8u)) & 0xffu;
+}
+
+// dp::normalize
+int normalize(int v) {
+    return v < REAL_MIN ? NEG_INF : v;
+}
+
+// ScoringScheme::substitution
+int substitution(uint q, uint t) {
+    if (q >= CODE_N || t >= CODE_N) {
+        return -AMBIGUOUS;
+    }
+    return q == t ? MATCH : -MISMATCH;
+}
+
+// dp::select_gap: opening wins ties.
+int select_gap(int open, int extend) {
+    return extend > open ? normalize(extend) : normalize(open);
+}
+
+// dp::select_h: diagonal, then deletion, then insertion; local floor at 0.
+int select_h(int diagonal, int deletion, int insertion, bool local) {
+    int best = diagonal;
+    if (deletion > best) {
+        best = deletion;
+    }
+    if (insertion > best) {
+        best = insertion;
+    }
+    if (local && best <= 0) {
+        return 0;
+    }
+    return normalize(best);
+}
+
+// H[i][0] (dp::first_column), and H[0][0] = 0.
+int first_column(uint i, bool local) {
+    if (i == 0u || local) {
+        return 0;
+    }
+    return -(GAP_OPEN + int(i) * GAP_EXTEND);
+}
+
+// dp::is_better_end: higher score, then smaller target end, then smaller query end.
+bool is_better_end(int s, uint qe, uint te, int bs, uint bq, uint bt) {
+    if (s != bs) {
+        return s > bs;
+    }
+    if (te != bt) {
+        return te < bt;
+    }
+    return qe < bq;
+}
+
+void main() {
+    uint id = gl_GlobalInvocationID.x;
+    if (id >= params.job_count) {
+        return;
+    }
+    Job job = jobs[id];
+    bool local = job.mode == MODE_LOCAL;
+    int n = int(job.n);
+    int oe = GAP_OPEN + GAP_EXTEND;
+    uint hrow = job.scratch;
+    uint frow = job.scratch + job.n + 1u;
+
+    // Best end so far: the empty alignment (0, 0, 0) on the first dispatch.
+    int best_s = 0;
+    uint best_q = 0u;
+    uint best_t = 0u;
+    if (params.row_begin > 0u) {
+        ivec4 r = results[id];
+        best_s = r.x;
+        best_q = uint(r.y);
+        best_t = uint(r.z);
+    }
+
+    uint last = min(params.row_end, job.m);
+    for (uint i = params.row_begin + 1u; i <= last; ++i) {
+        int ii = int(i);
+        // In-band columns of this row and of the previous one (dp::Band::columns).
+        int lo = max(ii + job.low_d, 1);
+        int hi = min(ii + job.high_d, n);
+        int plo = max(ii - 1 + job.low_d, 1);
+        int phi = min(ii - 1 + job.high_d, n);
+        bool prev_is_row0 = i == 1u; // H[0][j] = 0 for every j, F[0][j] unreachable
+        int h_first = first_column(i, local);
+
+        if (lo <= hi) {
+            uint qi = code_at(job.q_off + i - 1u);
+            // H[i-1][lo-1]: boundary column, row 0, in the previous band, or unreachable.
+            // Row i writes only columns >= lo, so the stored value is still row i-1's.
+            int j0 = lo - 1;
+            int diag_h;
+            if (j0 == 0) {
+                diag_h = first_column(i - 1u, local);
+            } else if (prev_is_row0) {
+                diag_h = 0;
+            } else if (j0 >= plo && j0 <= phi) {
+                diag_h = scratch[hrow + uint(j0)];
+            } else {
+                diag_h = NEG_INF;
+            }
+            // H[i][lo-1] and E[i][lo-1]: boundary or out of band.
+            int left_h = j0 == 0 ? h_first : NEG_INF;
+            int e = NEG_INF;
+
+            for (int j = lo; j <= hi; ++j) {
+                uint uj = uint(j);
+                int up_h;
+                int up_f;
+                if (prev_is_row0) {
+                    up_h = 0;
+                    up_f = NEG_INF;
+                } else if (j >= plo && j <= phi) {
+                    up_h = scratch[hrow + uj];
+                    up_f = scratch[frow + uj];
+                } else {
+                    up_h = NEG_INF;
+                    up_f = NEG_INF;
+                }
+                int dg = diag_h + substitution(qi, code_at(job.t_off + uj - 1u));
+                e = select_gap(left_h - oe, e - GAP_EXTEND);
+                int f = select_gap(up_h - oe, up_f - GAP_EXTEND);
+                int h = select_h(dg, e, f, local);
+                scratch[hrow + uj] = h;
+                scratch[frow + uj] = f;
+                diag_h = up_h;
+                left_h = h;
+                if (local && is_better_end(h, i, uj, best_s, best_q, best_t)) {
+                    best_s = h;
+                    best_q = i;
+                    best_t = uj;
+                }
+            }
+        }
+
+        if (!local && i == job.m) {
+            // Semi-global: the best cell of the last row, boundary cell (m, 0) included.
+            best_s = h_first;
+            best_q = job.m;
+            best_t = 0u;
+            for (int j = lo; j <= hi; ++j) {
+                int h = scratch[hrow + uint(j)];
+                if (is_better_end(h, i, uint(j), best_s, best_q, best_t)) {
+                    best_s = h;
+                    best_q = i;
+                    best_t = uint(j);
+                }
+            }
+        }
+    }
+
+    results[id] = ivec4(best_s, int(best_q), int(best_t), 0);
+}

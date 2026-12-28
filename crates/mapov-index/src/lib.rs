@@ -21,7 +21,7 @@
 //! | runs | 2 per run | ambiguity runs `[start, end)`, relative to their contig |
 //! | keys | 1 per key | distinct minimizer hashes, strictly increasing |
 //! | offsets | keys + 1 | `positions[offsets[i]..offsets[i+1]]` belong to `keys[i]` |
-//! | positions | 1 per entry | `contig << 40 | pos << 1 | reverse`, sorted per key |
+//! | positions | 1 per entry | `contig << 40 \| pos << 1 \| reverse`, sorted per key |
 //!
 //! Building is deterministic: the same reference and parameters give a byte-identical
 //! file on every platform (`AGENTS.md` §2.1).
