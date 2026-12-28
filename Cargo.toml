@@ -24,6 +24,35 @@ publish = false
 
 [workspace.dependencies]
 # Internal crates are added here when first used as dependencies (AGENTS.md §4.1).
+mapov-core = { path = "crates/mapov-core" }
+mapov-io = { path = "crates/mapov-io" }
+mapov-index = { path = "crates/mapov-index" }
+mapov-align-cpu = { path = "crates/mapov-align-cpu" }
+
+# Typed errors for library crates (AGENTS.md §5); pure Rust, proc-macro only.
+thiserror = "2"
+
+# gzip input; default backend is pure-Rust miniz_oxide (mobile cross-compilation).
+flate2 = "1"
+
+# SAM now, BAM/CRAM later (AGENTS.md §5: pure-Rust noodles over htslib). noodles-sam
+# 0.81 is the newest release compatible with rust-version 1.85; keep the three in step.
+noodles-sam = "0.81"
+noodles-core = "0.18"
+bstr = { version = "1", default-features = false, features = ["std"] }
+
+# Memory-mapped index files (AGENTS.md §2.2). Pure Rust over the OS mmap API; the one
+# unsafe call lives in mapov-index/src/mmap.rs (AGENTS.md §2.3).
+memmap2 = "0.9"
+# Checked, safe reinterpretation of mapped bytes as u64 words (alignment and length are
+# verified at runtime), so mapov-index needs no hand-written pointer casts.
+bytemuck = "1"
+
+# Raw Vulkan bindings (AGENTS.md §4.5). Without the "loaded" feature (libloading):
+# mapov-gpu opens the Vulkan loader itself (src/loader.rs), so the binary starts CPU-only
+# on machines without Vulkan, building never needs the Vulkan SDK, and the Windows GNU
+# toolchain needs no dlltool/assembler (libloading's raw-dylib imports do).
+ash = { version = "0.38", default-features = false, features = ["std", "debug"] }
 
 [workspace.lints.rust]
 missing_docs = "warn"

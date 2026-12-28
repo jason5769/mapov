@@ -58,8 +58,10 @@ of 16,383 / 16,384 / 32,767 / 32,768 bp, so the score crosses `i16::MAX` at matc
 match = 1).
 
 These files are **inputs only**. Expected scores, end positions and CIGARs come from the
-CPU reference aligner (task 1.8) once the scoring scheme (task 1.2) is fixed; every other
-strategy must then match them exactly.
+CPU reference aligner and are checked in at
+`crates/mapov-align-cpu/tests/golden/edge_pairs.expected.tsv` (regenerate with
+`MAPOV_BLESS=1 cargo test -p mapov-align-cpu --test level_a_pairs`); every other strategy
+must match them exactly.
 
 ## `damaged/` — malformed input
 
