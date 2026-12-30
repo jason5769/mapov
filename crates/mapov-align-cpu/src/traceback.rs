@@ -6,8 +6,12 @@
 //! also re-derives score and end: passing the strategy's hit as `expected` turns every
 //! traceback into a free runtime equivalence check.
 
+pub use mapov_core::AlignedSegment;
 use mapov_core::dp::{AlignMode, GapSource, HSource};
-use mapov_core::{CODE_N, CigarKind, CigarOp, ExtensionHit, ExtensionJob, ScoringScheme};
+use mapov_core::{
+    CODE_N, CigarKind, CigarOp, ExtensionHit, ExtensionJob, ScoringScheme, Traceback,
+    TracebackFailure,
+};
 
 use crate::dp_fill::{DirSink, fill};
 use crate::scalar::Scratch;
@@ -41,46 +45,6 @@ pub enum TracebackError {
         /// Column.
         j: usize,
     },
-}
-
-/// One aligned region: CIGAR operations (`M`/`I`/`D` only) between the start and end cells.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct AlignedSegment {
-    /// Alignment score.
-    pub score: i32,
-    /// First aligned query base (0-based).
-    pub query_start: u32,
-    /// One past the last aligned query base.
-    pub query_end: u32,
-    /// First aligned target base (0-based, relative to the job's target window).
-    pub target_start: u32,
-    /// One past the last aligned target base.
-    pub target_end: u32,
-    /// Operations from start to end, adjacent equal kinds merged.
-    pub ops: Vec<CigarOp>,
-    /// Mismatches (ambiguous bases count as mismatches) + inserted + deleted bases.
-    pub edit_distance: u32,
-}
-
-impl AlignedSegment {
-    /// The full read CIGAR: unaligned query ends become soft clips.
-    pub fn cigar_with_clips(&self, query_len: u32) -> Vec<CigarOp> {
-        let mut cigar = Vec::with_capacity(self.ops.len() + 2);
-        if self.query_start > 0 {
-            cigar.push(CigarOp {
-                kind: CigarKind::SoftClip,
-                len: self.query_start,
-            });
-        }
-        cigar.extend_from_slice(&self.ops);
-        if query_len > self.query_end {
-            cigar.push(CigarOp {
-                kind: CigarKind::SoftClip,
-                len: query_len - self.query_end,
-            });
-        }
-        cigar
-    }
 }
 
 const H_MASK: u8 = 0b0011;
@@ -312,4 +276,16 @@ fn edit_distance(ops: &[CigarOp], q: &[u8], t: &[u8]) -> u32 {
         }
     }
     nm
+}
+
+impl Traceback for Tracer {
+    /// Traceback seeded with a strategy's hit: errors if the hit is not the reference
+    /// result (a free runtime equivalence check on every mapped read).
+    fn trace(
+        &mut self,
+        job: &ExtensionJob<'_>,
+        hit: &ExtensionHit,
+    ) -> Result<AlignedSegment, TracebackFailure> {
+        Ok(self.align(job, Some(hit))?)
+    }
 }

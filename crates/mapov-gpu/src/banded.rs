@@ -426,17 +426,23 @@ impl<B: GpuBackend> ExtensionStrategy for GpuBandedI32<B> {
     }
 }
 
+/// What `gpu-banded-i32` needs: it is the baseline GPU kernel of the fallback chain
+/// (§4.4), so no subgroups and no 8/16-bit types. Available without building the
+/// strategy, so devices can be filtered first.
+pub fn banded_i32_requirements() -> Requirements {
+    Requirements::Gpu {
+        subgroup_size: None,
+        subgroup_arithmetic: false,
+        int16: false,
+        int8: false,
+        min_workgroup_invocations: WORKGROUP,
+        min_shared_memory: 0,
+    }
+}
+
 impl<B: GpuBackend> StrategyRequirements for GpuBandedI32<B> {
-    /// The baseline GPU kernel (fallback chain, §4.4): no subgroups, no 8/16-bit types.
     fn requirements(&self) -> Requirements {
-        Requirements::Gpu {
-            subgroup_size: None,
-            subgroup_arithmetic: false,
-            int16: false,
-            int8: false,
-            min_workgroup_invocations: WORKGROUP,
-            min_shared_memory: 0,
-        }
+        banded_i32_requirements()
     }
 }
 

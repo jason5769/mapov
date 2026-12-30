@@ -341,3 +341,19 @@ fn gpu_banded_i32_matches_reference_on_seeded_proptest() {
         }
     }
 }
+
+/// The built-in on-device self-test (the validate step of calibration, §4.4) passes for
+/// the real kernel, in both memory modes and for every scheme; this is what `mapov map`
+/// runs before trusting a GPU.
+#[test]
+fn gpu_banded_i32_passes_the_builtin_self_test() {
+    for memory in [MemoryMode::Unified, MemoryMode::Staged] {
+        for (name, sc) in schemes() {
+            let Some(b) = backend(memory) else { continue };
+            let mut gpu = GpuBandedI32::new(b, sc, BandedConfig::default()).unwrap();
+            let r = mapov_align_cpu::self_test(&mut gpu, sc, mapov_align_cpu::Saturation::Never)
+                .unwrap_or_else(|m| panic!("{memory:?} {name}: {m}"));
+            assert_eq!(r.hits, r.jobs);
+        }
+    }
+}

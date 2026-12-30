@@ -195,3 +195,70 @@ fn batch_level_failures_are_reported() {
         .unwrap_err();
     assert!(matches!(m.kind, MismatchKind::StrategyFailed(ref e) if e.contains("device lost")));
 }
+
+// ------------------------------------------------------------- built-in self-test (§4.4)
+
+#[test]
+fn self_test_fixture_is_deterministic_and_covers_the_edge_cases() {
+    let a = mapov_align_cpu::self_test_fixture();
+    assert_eq!(a, mapov_align_cpu::self_test_fixture());
+    for label in [
+        "all_n",
+        "empty_query",
+        "both_empty",
+        "homopolymer_gap",
+        "deletion_wider_than_band",
+        "band_misses_matrix",
+        "score_above_i16",
+    ] {
+        for mode in ["Local", "SemiGlobal"] {
+            let want = format!("self-test {label} {mode}");
+            assert!(a.iter().any(|j| j.label == want), "missing {want}");
+        }
+    }
+    assert!(a.iter().all(|j| j.job().is_ok()));
+    // The long case really exceeds i16 for the default scheme.
+    assert!(
+        ScoringScheme::default().max_score(mapov_align_cpu::equivalence::SELF_TEST_LONG_LEN)
+            > i64::from(i16::MAX)
+    );
+}
+
+#[test]
+fn self_test_passes_for_the_reference_under_several_schemes() {
+    for scoring in [
+        ScoringScheme::default(),
+        ScoringScheme::new(2, 4, 6, 1, 1).unwrap(),
+        ScoringScheme::new(127, 127, 0, 127, 0).unwrap(),
+    ] {
+        let mut s = ScalarStrategy::new(scoring);
+        let r = mapov_align_cpu::self_test(&mut s, scoring, Saturation::Never).unwrap();
+        assert_eq!(r.jobs, mapov_align_cpu::self_test_fixture().len());
+        assert_eq!((r.hits, r.saturated), (r.jobs, 0));
+    }
+}
+
+#[test]
+fn self_test_rejects_faulty_strategies() {
+    let sc = ScoringScheme::default();
+    let i16_limit = Saturation::AboveLimit(i64::from(i16::MAX));
+    // A correct 16-bit kernel passes when saturation is allowed, fails when it is not.
+    let r = mapov_align_cpu::self_test(&mut fake(Fault::ReportI16), sc, i16_limit).unwrap();
+    assert_eq!(r.saturated, 2, "the long job in both modes");
+    assert!(
+        mapov_align_cpu::self_test(&mut fake(Fault::ReportI16), sc, Saturation::Never).is_err()
+    );
+    for fault in [
+        Fault::WrapI16,
+        Fault::TargetEndOffByOne,
+        Fault::AlwaysSaturated,
+        Fault::MissingOutcome,
+        Fault::Error,
+    ] {
+        let err = mapov_align_cpu::self_test(&mut fake(fault), sc, i16_limit);
+        assert!(err.is_err(), "fault not caught by the self-test");
+    }
+    // A strategy built for another scoring scheme is caught too.
+    let mut other = ScalarStrategy::new(ScoringScheme::new(2, 4, 6, 1, 1).unwrap());
+    assert!(mapov_align_cpu::self_test(&mut other, sc, Saturation::Never).is_err());
+}

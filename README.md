@@ -2,8 +2,10 @@
 
 **A lightweight, vendor-neutral, GPU-accelerated read mapper built on Vulkan.**
 
-> ⚠️ **Status: early development — not usable yet.** The commands below describe the
-> planned interface. See [`PROGRESS.md`](PROGRESS.md) for what is implemented.
+> ⚠️ **Status: early development.** mapov maps single-end short reads to small
+> references and writes SAM, on a Vulkan GPU or the CPU. BAM/CRAM output, paired-end
+> reads and large references are not implemented yet; accuracy has not yet been
+> benchmarked against other mappers. See [`PROGRESS.md`](PROGRESS.md) for details.
 
 Most GPU-accelerated sequence aligners require NVIDIA GPUs and CUDA. mapov uses
 **Vulkan compute** instead, so it can use the GPU you actually have — AMD, Intel, Apple,
@@ -13,7 +15,7 @@ When no suitable GPU is available it runs on the CPU, with the same results.
 ## Features (planned)
 
 - **Input:** reference genome in FASTA; reads in FASTA or FASTQ (plain or gzipped).
-- **Output:** SAM, BAM or CRAM.
+- **Output:** SAM (BAM and CRAM planned).
 - **Runs anywhere:** Windows, Linux, macOS, Android, iPadOS.
 - **Automatic device tuning:** on first run mapov tests your GPU, verifies its results
   against the CPU, and picks the fastest correct configuration. The choice is cached.
@@ -64,11 +66,12 @@ paired-end reads and long reads are on the roadmap.
 | **Best effort** | Older devices whose drivers report Vulkan 1.1 (e.g. Snapdragon 835 / Mali-G71/G72 devices updated to Android 9 or 10) | GPU may work; mapov falls back to a simpler kernel or the CPU if needed. |
 | **CPU only** | Devices without Vulkan 1.1 (e.g. Mali Midgard GPUs, very old integrated graphics) | Runs on the CPU. |
 
-Not sure about your device? Run `mapov --list-devices` (planned), or look it up on
+Not sure about your device? Run `mapov --list-devices`, or look it up on
 [gpuinfo.org](https://vulkan.gpuinfo.org/).
 
 On first run, mapov tests your GPU, checks its results against the CPU, and disables any
-GPU configuration that gives wrong results or is slower than the CPU.
+GPU configuration that gives wrong results; the choice is cached per device and driver.
+(Comparing GPU speed against the CPU is planned.)
 - To build from source: the latest stable [Rust toolchain](https://rustup.rs/). Compiled
   shaders are included, so the [Vulkan SDK](https://vulkan.lunarg.com/) is only needed if
   you modify shaders (then run `cargo xtask shaders`).
@@ -86,7 +89,7 @@ cargo build --release
 
 Android and iPad packaging will be documented when available.
 
-## Usage (planned)
+## Usage
 
 **1. Build an index of the reference** (once per reference):
 
@@ -94,26 +97,37 @@ Android and iPad packaging will be documented when available.
 mapov index reference.fa -o reference.mpi
 ```
 
+Without `-o` the index is written next to the reference as `reference.fa.mpi`. The index
+contains the reference sequence, so mapping needs only the index file.
+
 **2. Map reads:**
 
 ```sh
 # SAM to stdout
 mapov map reference.mpi reads.fastq.gz > aligned.sam
 
-# BAM / CRAM, chosen by file extension
-mapov map reference.mpi reads.fastq.gz -o aligned.bam
-mapov map reference.mpi reads.fastq.gz -o aligned.cram --reference reference.fa
+# SAM to a file (written only when the run completes; no partial file on failure)
+mapov map reference.mpi reads.fastq.gz -o aligned.sam
 ```
+
+BAM and CRAM output are planned; `-o aligned.bam` is rejected for now.
 
 **Common options:**
 
 | Option | Description |
 | :--- | :--- |
-| `-o, --output <FILE>` | Output file (`.sam`, `.bam`, `.cram`). Default: SAM on stdout. |
-| `-t, --threads <N>` | CPU worker threads. Default: all cores. |
-| `--device <auto\|cpu\|gpu:N>` | Compute device. Default: `auto`. |
-| `--recalibrate` | Re-run the GPU self-test and tuning. |
-| `--list-devices` | Show detected devices and the selected configuration. |
+| `-o, --output <FILE>` | Output SAM file. Default: SAM on stdout. |
+| `-t, --threads <N>` | Worker threads. Default: all cores. |
+| `--device <auto\|cpu\|gpu\|gpu:N>` | Compute device. `auto` (default) uses a GPU if one passes its self-test, otherwise the CPU; `gpu` / `gpu:N` fail if the GPU is unusable. |
+| `--strategy <NAME>` | Force an extension strategy: `cpu-scalar-i32` or `gpu-banded-i32`. A GPU strategy still has to pass its self-test. |
+| `--recalibrate` | Ignore the cached choice and re-run the GPU self-test and timing. |
+| `-q, --quiet` / `-v, --verbose` | Less / more progress output on stderr. |
+| `mapov --list-devices` | Show detected GPUs and their cached configuration. |
+
+The GPU calibration cache is stored in the per-user cache directory
+(`%LOCALAPPDATA%\mapov`, `~/Library/Caches/mapov` or `~/.cache/mapov`); set
+`MAPOV_CACHE_DIR` to use another directory. Output is identical on every device and for
+any thread count.
 
 The output works with standard tools such as `samtools`, `IGV` and `bcftools`.
 

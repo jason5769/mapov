@@ -18,7 +18,10 @@ pub mod mapq;
 pub mod scalar;
 pub mod traceback;
 
-pub use equivalence::{EquivalenceChecker, Mismatch, MismatchKind, Report, Saturation};
+pub use equivalence::{
+    EquivalenceChecker, Mismatch, MismatchKind, OwnedJob, Report, Saturation, self_test,
+    self_test_fixture,
+};
 pub use mapq::{MAX_MAPQ, estimate_mapq};
 pub use scalar::{SCALAR_NAME, ScalarStrategy};
 pub use traceback::{AlignedSegment, MAX_TRACEBACK_CELLS, TracebackError, Tracer};

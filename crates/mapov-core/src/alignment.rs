@@ -1,6 +1,7 @@
 //! Final alignments (what the finalizer produces and the writer emits) and the narrow
 //! output trait the pipeline writes through.
 
+use crate::strategy::{ExtensionHit, ExtensionJob};
 use crate::types::{ContigId, Read, RefPos, Strand};
 
 /// Kind of a CIGAR operation. mapov emits `M` (not `=`/`X`), like BWA and minimap2.
@@ -96,6 +97,66 @@ impl Alignment {
             .map(|op| u64::from(op.len))
             .sum()
     }
+}
+
+/// One aligned region of an extension job, as traceback produces it: CIGAR operations
+/// (`M`/`I`/`D` only) between the start and end cells, in job coordinates.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AlignedSegment {
+    /// Alignment score.
+    pub score: i32,
+    /// First aligned query base (0-based).
+    pub query_start: u32,
+    /// One past the last aligned query base.
+    pub query_end: u32,
+    /// First aligned target base (0-based, relative to the job's target window).
+    pub target_start: u32,
+    /// One past the last aligned target base.
+    pub target_end: u32,
+    /// Operations from start to end, adjacent equal kinds merged.
+    pub ops: Vec<CigarOp>,
+    /// Mismatches (ambiguous bases count as mismatches) + inserted + deleted bases.
+    pub edit_distance: u32,
+}
+
+impl AlignedSegment {
+    /// The full read CIGAR: unaligned query ends become soft clips.
+    pub fn cigar_with_clips(&self, query_len: u32) -> Vec<CigarOp> {
+        let mut cigar = Vec::with_capacity(self.ops.len() + 2);
+        if self.query_start > 0 {
+            cigar.push(CigarOp {
+                kind: CigarKind::SoftClip,
+                len: self.query_start,
+            });
+        }
+        cigar.extend_from_slice(&self.ops);
+        if query_len > self.query_end {
+            cigar.push(CigarOp {
+                kind: CigarKind::SoftClip,
+                len: query_len - self.query_end,
+            });
+        }
+        cigar
+    }
+}
+
+/// Error from a [`Traceback`] implementation.
+pub type TracebackFailure = Box<dyn std::error::Error + Send + Sync + 'static>;
+
+/// Turns an extension result into an aligned segment (the finalizer's traceback,
+/// `AGENTS.md` §4.2).
+///
+/// Defined here so the pipeline can finalize alignments without depending on a concrete
+/// aligner (DIP, §3); the CPU implementation lives in `mapov-align-cpu` and is injected
+/// by the CLI. Implementations must reject a `hit` that is not the job's true best end
+/// cell rather than trace from it.
+pub trait Traceback: Send {
+    /// Traces `job` back from `hit`.
+    fn trace(
+        &mut self,
+        job: &ExtensionJob<'_>,
+        hit: &ExtensionHit,
+    ) -> Result<AlignedSegment, TracebackFailure>;
 }
 
 /// Writes one output record per read, in the order given.

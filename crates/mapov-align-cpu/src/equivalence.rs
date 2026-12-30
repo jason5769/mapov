@@ -325,3 +325,221 @@ pub fn describe_input(scoring: &ScoringScheme, job: &ExtensionJob<'_>) -> String
         seq_text(job.target()),
     )
 }
+
+// ------------------------------------------------------------------ built-in self-test
+
+/// An owned job, so a fixture can be built once and borrowed as [`ExtensionJob`]s.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OwnedJob {
+    /// Short description, printed on failure.
+    pub label: String,
+    /// Query.
+    pub query: mapov_core::PackedSeq,
+    /// Target window.
+    pub target: mapov_core::PackedSeq,
+    /// Mode.
+    pub mode: mapov_core::AlignMode,
+    /// Band.
+    pub band: Option<mapov_core::Band>,
+}
+
+impl OwnedJob {
+    /// The job borrowing this fixture's sequences.
+    pub fn job(&self) -> Result<ExtensionJob<'_>, mapov_core::JobError> {
+        ExtensionJob::new(self.query.view(), self.target.view(), self.mode, self.band)
+    }
+}
+
+/// `(name, query codes, target codes, band)` of a hand-written self-test case.
+type FixedCase<'a> = (&'a str, Vec<u8>, Vec<u8>, Option<mapov_core::Band>);
+
+/// Length of the self-test job whose score exceeds `i16::MAX` for every scoring scheme
+/// (match score >= 1), so narrow strategies must report saturation for it.
+pub const SELF_TEST_LONG_LEN: usize = 33_000;
+
+/// The built-in on-device self-test fixture (`AGENTS.md` §4.4 step 3a, §6.2): the Level A
+/// edge cases in miniature plus seeded random jobs. Deterministic and generated, so it
+/// ships inside the binary without data files; small enough to run at every
+/// calibration (well under a second on the CPU reference).
+pub fn self_test_fixture() -> Vec<OwnedJob> {
+    use mapov_core::{AlignMode, Band, CODE_N, PackedSeq};
+
+    // SplitMix64, as in the fixture generator: identical on every platform.
+    let mut state: u64 = 0x6d61_706f_7673_656c; // "mapovsel"
+    let mut next = move || {
+        state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    };
+    let random = |len: usize, next: &mut dyn FnMut() -> u64| -> Vec<u8> {
+        (0..len).map(|_| (next() % 4) as u8).collect()
+    };
+    let band = |half_width| {
+        Some(Band {
+            diagonal: 0,
+            half_width,
+        })
+    };
+
+    let base = random(150, &mut next);
+    let with = |f: &dyn Fn(&mut Vec<u8>)| {
+        let mut v = base.clone();
+        f(&mut v);
+        v
+    };
+    let homopolymer: Vec<u8> = (0..60)
+        .map(|i| {
+            if (20..40).contains(&i) {
+                0
+            } else {
+                (i % 3 + 1) as u8
+            }
+        })
+        .collect();
+    let mut fixed: Vec<FixedCase<'_>> = vec![
+        ("identical", base.clone(), base.clone(), None),
+        (
+            "mismatch",
+            base.clone(),
+            with(&|v| v[75] = (v[75] + 1) % 4),
+            None,
+        ),
+        (
+            "insertion",
+            with(&|v| v.insert(75, 2)),
+            base.clone(),
+            band(16),
+        ),
+        (
+            "deletion",
+            with(&|v| {
+                v.remove(75);
+            }),
+            base.clone(),
+            band(16),
+        ),
+        (
+            "query_n",
+            with(&|v| {
+                v[10] = CODE_N;
+                v[140] = CODE_N;
+            }),
+            base.clone(),
+            band(8),
+        ),
+        ("target_n", base.clone(), with(&|v| v[30] = CODE_N), None),
+        ("all_n", vec![CODE_N; 150], base.clone(), None),
+        ("empty_query", Vec::new(), base.clone(), None),
+        ("empty_target", base.clone(), Vec::new(), None),
+        ("both_empty", Vec::new(), Vec::new(), None),
+        ("one_base", vec![base[0]], base.clone(), None),
+        (
+            "homopolymer_gap",
+            {
+                let mut h = homopolymer.clone();
+                h.remove(25);
+                h
+            },
+            homopolymer,
+            None,
+        ),
+        (
+            "deletion_wider_than_band",
+            with(&|v| {
+                v.drain(60..80);
+            }),
+            base.clone(),
+            band(8),
+        ),
+        (
+            "off_centre_band",
+            base[10..].to_vec(),
+            base.clone(),
+            Some(Band {
+                diagonal: 10,
+                half_width: 3,
+            }),
+        ),
+        (
+            "band_misses_matrix",
+            base.clone(),
+            base.clone(),
+            Some(Band {
+                diagonal: 1000,
+                half_width: 2,
+            }),
+        ),
+    ];
+    let long = random(SELF_TEST_LONG_LEN, &mut next);
+    fixed.push(("score_above_i16", long.clone(), long, band(4)));
+
+    let mut jobs = Vec::new();
+    let mut push = |label: String, q: &[u8], t: &[u8], mode, band| {
+        // Codes are 0..=4 by construction, so packing cannot fail.
+        if let (Ok(query), Ok(target)) = (PackedSeq::from_codes(q), PackedSeq::from_codes(t)) {
+            jobs.push(OwnedJob {
+                label,
+                query,
+                target,
+                mode,
+                band,
+            });
+        }
+    };
+    for (name, q, t, b) in &fixed {
+        for mode in [AlignMode::Local, AlignMode::SemiGlobal] {
+            push(format!("self-test {name} {mode:?}"), q, t, mode, *b);
+        }
+    }
+    for k in 0..200 {
+        let m = (next() % 200) as usize;
+        let q = random(m, &mut next);
+        let mut t = random((next() % 16) as usize, &mut next);
+        for &c in &q {
+            match next() % 40 {
+                0 => {}
+                1 => t.extend([c, (next() % 4) as u8]),
+                2 => t.push((next() % 4) as u8),
+                3 => t.push(CODE_N),
+                _ => t.push(c),
+            }
+        }
+        t.extend(random((next() % 16) as usize, &mut next));
+        let mode = if next() % 2 == 0 {
+            AlignMode::Local
+        } else {
+            AlignMode::SemiGlobal
+        };
+        let b = match next() % 3 {
+            0 => None,
+            _ => Some(Band {
+                diagonal: (next() % 9) as i64 - 4,
+                half_width: (next() % 32) as u32,
+            }),
+        };
+        push(format!("self-test random {k}"), &q, &t, mode, b);
+    }
+    jobs
+}
+
+/// Runs the built-in self-test on `strategy` (which must use `scoring`): the validation
+/// step of strategy calibration. Any difference from the reference disables the strategy.
+pub fn self_test(
+    strategy: &mut dyn ExtensionStrategy,
+    scoring: ScoringScheme,
+    saturation: Saturation,
+) -> Result<Report, Box<Mismatch>> {
+    let fixture = self_test_fixture();
+    let mut jobs = Vec::with_capacity(fixture.len());
+    for f in &fixture {
+        // Fixture lengths are far below MAX_JOB_LEN.
+        if let Ok(j) = f.job() {
+            jobs.push(j);
+        }
+    }
+    EquivalenceChecker::new(scoring).check(strategy, &jobs, saturation, |k| {
+        fixture.get(k).map_or_else(String::new, |f| f.label.clone())
+    })
+}

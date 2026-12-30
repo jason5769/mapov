@@ -21,6 +21,6 @@ pub mod shaders;
 pub mod vulkan;
 
 pub use backend::{Access, DeviceInfo, GpuBackend, GpuError, HostBuffer, KernelDesc, Submission};
-pub use banded::{BANDED_I32_NAME, BandedConfig, GpuBandedI32};
+pub use banded::{BANDED_I32_NAME, BandedConfig, GpuBandedI32, banded_i32_requirements};
 pub use ring::BufferRing;
 pub use vulkan::{MemoryMode, VulkanBackend, VulkanOptions, list_devices};

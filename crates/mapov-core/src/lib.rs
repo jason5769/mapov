@@ -19,7 +19,10 @@ pub mod scoring;
 pub mod strategy;
 pub mod types;
 
-pub use alignment::{Alignment, CigarKind, CigarOp, RecordWriter, cigar_to_string};
+pub use alignment::{
+    AlignedSegment, Alignment, CigarKind, CigarOp, RecordWriter, Traceback, TracebackFailure,
+    cigar_to_string,
+};
 pub use dp::{AlignMode, Band};
 pub use nt::{Base, CODE_N, NtCode};
 pub use packed::{AmbigRun, AmbiguityMask, PackedSeq, PackedSeqBuilder, PackedSeqView, SeqError};
