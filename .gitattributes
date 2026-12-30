@@ -1,0 +1,10 @@
+# Shader sources are hashed into crates/mapov-gpu/spirv/manifest.txt; keep line endings stable
+# on every platform so the hash check is deterministic.
+*.comp text eol=lf
+*.glsl text eol=lf
+# Compiled SPIR-V is binary and committed (regenerate with `cargo xtask shaders`).
+*.spv binary
+# Test fixtures are compared byte-for-byte by `cargo xtask fixtures --check`; never convert.
+tests/data/** -text
+# Expected end-to-end SAM, compared byte-for-byte; never convert line endings.
+crates/mapov-cli/tests/golden/** -text

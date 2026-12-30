@@ -1,0 +1,24 @@
+#version 450
+// Device smoke test: out[i] = in[i] + addend.
+//
+// Not an alignment kernel. Used by the Vulkan backend's self-test (PROGRESS.md task 1.10)
+// to prove that buffer binding, push constants, dispatch and readback work on a device
+// before any alignment strategy is trusted on it.
+
+layout(local_size_x_id = 0) in; // workgroup size: specialization constant 0 (default 64)
+
+layout(std430, set = 0, binding = 0) readonly buffer Input { uint values_in[]; };
+layout(std430, set = 0, binding = 1) writeonly buffer Output { uint values_out[]; };
+
+layout(push_constant) uniform Params {
+    uint count;  // number of valid elements; the last workgroup may be partial
+    uint addend;
+} params;
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= params.count) {
+        return;
+    }
+    values_out[i] = values_in[i] + params.addend;
+}

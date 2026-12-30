@@ -1,0 +1,31 @@
+[package]
+name = "mapov-cli"
+description = "Command-line interface for mapov; the composition root that wires concrete types together."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "mapov"
+path = "src/main.rs"
+
+[dependencies]
+# The composition root: the only crate that sees every concrete type (AGENTS.md §4.1).
+mapov-core.workspace = true
+mapov-io.workspace = true
+mapov-index.workspace = true
+mapov-align-cpu.workspace = true
+mapov-gpu.workspace = true
+mapov-pipeline.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+# End-to-end test: strict re-parse of the produced SAM.
+noodles-sam.workspace = true
+
+[lints]
+workspace = true

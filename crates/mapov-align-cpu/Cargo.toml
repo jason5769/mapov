@@ -1,0 +1,20 @@
+[package]
+name = "mapov-align-cpu"
+description = "CPU reference aligner (the test oracle) and CPU SIMD strategies for mapov."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+mapov-core.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+# Tests only: parse the committed FASTA fixtures (no cycle; mapov-io does not depend on us).
+mapov-io.workspace = true
+
+[lints]
+workspace = true

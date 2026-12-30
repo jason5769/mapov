@@ -1,0 +1,26 @@
+[package]
+name = "mapov-pipeline"
+description = "Pipeline stages, bounded channels, scheduler and device selection for mapov."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Allowed directions (AGENTS.md §4.1): core, io, index, seed. Never align-cpu or gpu:
+# concrete strategies are injected by mapov-cli.
+mapov-core.workspace = true
+mapov-index.workspace = true
+mapov-seed.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+# Tests only: a concrete strategy, traceback and reader/writer to drive the pipeline.
+mapov-align-cpu.workspace = true
+mapov-io.workspace = true
+
+[lints]
+workspace = true

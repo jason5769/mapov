@@ -1,0 +1,19 @@
+read	contig	pos	strand	cigar	expectation
+edge_n_inside	ctg1	1001	+	150M	maps; 5 N bases count as mismatches or neutral, never crash
+edge_all_n	*	0	*	*	unmapped
+edge_empty	*	0	*	*	unmapped; zero-length record is valid input
+edge_short_10bp	*	0	*	*	unmapped (shorter than seed length); never crash
+edge_ctg1_start	ctg1	1	+	150M	maps exactly at the contig boundary
+edge_ctg1_end	ctg1	19851	+	150M	maps exactly at the contig boundary
+edge_ctg2_start	ctg2	1	+	150M	maps exactly at the contig boundary
+edge_ctg2_end	ctg2	4851	+	150M	maps exactly at the contig boundary
+edge_revcomp	ctg2	2001	-	150M	maps on the reverse strand
+edge_homopolymer_A30	ctg1	5951	+	150M	maps; contains a 30 x A run
+edge_homopolymer_del	ctg1	5951	+	50M1D99M	maps; 1 bp deletion in homopolymer, reported left-aligned
+edge_exact_repeat	ctg1	2201	+	150M	ambiguous: ctg1:2201 or ctg1:8201 equally good; MAPQ must be 0
+edge_paralog_b	ctg1	11201	+	150M	maps to paralog_b (ctg1:11201), not paralog_a (ctg1:4201); 5 distinguishing bases
+edge_spans_n_stretch	ctg1	13976	+	150M	100 reference N in the middle; mapping optional, never crash
+edge_lowercase	ctg2	3001	+	150M	maps; input bases are case-insensitive
+edge_iupac	ctg2	4001	+	150M	maps; IUPAC codes R/Y/K treated as ambiguous bases
+edge_long_deletion	ctg2	1001	+	75M30D75M	maps; 30 bp deletion (band width test)
+edge_long_insertion	ctg2	501	+	70M15I65M	maps; 15 bp insertion
