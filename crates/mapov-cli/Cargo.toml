@@ -13,7 +13,7 @@ name = "mapov"
 path = "src/main.rs"
 
 [dependencies]
-# The composition root: the only crate that sees every concrete type (AGENTS.md §4.1).
+# The composition root: the only crate that sees every concrete type.
 mapov-core.workspace = true
 mapov-io.workspace = true
 mapov-index.workspace = true

@@ -2,7 +2,7 @@
 //! CPU oracle, and checks the best placement against the simulation's ground truth.
 //!
 //! This is a smoke test of index + seeding + extension working together, not the Level B
-//! accuracy evaluation (task 2.8): it guards against gross regressions such as a strand
+//! accuracy evaluation: it guards against gross regressions such as a strand
 //! or coordinate mix-up.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]

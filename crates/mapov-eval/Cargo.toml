@@ -1,6 +1,6 @@
 [package]
 name = "mapov-eval"
-description = "Validation metrics for mapov (AGENTS.md §6, Levels B and C). Development tool; not shipped."
+description = "Validation metrics for mapov (Levels B and C). Development tool; not shipped."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-# Project-internal dependencies are added when first used; allowed directions: AGENTS.md §4.1.
+# Project-internal dependencies are added when first used (allowed: mapov-core, mapov-io).
 
 [lints]
 workspace = true

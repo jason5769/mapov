@@ -6,7 +6,7 @@ use crate::packed::PackedSeq;
 pub const MAX_PHRED: u8 = 93;
 
 /// Input-order index of a read. The writer uses it to restore input order after
-/// parallel and out-of-order processing (`AGENTS.md` §4.2).
+/// parallel and out-of-order processing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct ReadId(pub u64);
 

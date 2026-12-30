@@ -1,7 +1,5 @@
 //! CPU reference aligner (the test oracle) and CPU SIMD strategies for mapov.
 //!
-//! See `AGENTS.md` §4.1 for this crate's responsibility and allowed dependencies.
-//!
 //! * [`ScalarStrategy`]: exact scalar implementation of the DP specified in
 //!   [`mapov_core::dp`]; the oracle every other strategy is compared against.
 //! * [`Tracer`]: traceback on the band → CIGAR and edit distance; doubles as a runtime
@@ -9,7 +7,7 @@
 //! * [`estimate_mapq`]: integer MAPQ estimate.
 //! * [`equivalence`]: the Level A check of any strategy against the reference.
 
-// Unsafe is denied by default; reviewed SIMD modules may opt in locally (AGENTS.md §2.3).
+// Unsafe is denied by default; reviewed SIMD modules may opt in locally.
 #![deny(unsafe_code)]
 
 mod dp_fill;

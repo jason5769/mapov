@@ -3,7 +3,7 @@
 //! its own best-end rule. Also checks every traceback by re-scoring its CIGAR.
 //!
 //! Every failure prints the seed and the job so it can be reproduced and turned into a
-//! fixed fixture (`AGENTS.md` §6.2).
+//! fixed fixture.
 
 // Test-only helpers live outside `#[test]` functions; clippy.toml only exempts those.
 #![allow(clippy::unwrap_used, clippy::expect_used)]

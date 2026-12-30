@@ -1,5 +1,5 @@
 //! Vulkan backend tests on real hardware. Skipped (passing, with a message) when no
-//! usable Vulkan device exists, so CI without a GPU stays green (`AGENTS.md` §6.1).
+//! usable Vulkan device exists, so CI without a GPU stays green.
 //! Set `MAPOV_VK_VALIDATION=1` to run under the Khronos validation layer.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stderr)]

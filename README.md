@@ -5,7 +5,9 @@
 > ⚠️ **Status: early development.** mapov maps single-end short reads to small
 > references and writes SAM, on a Vulkan GPU or the CPU. BAM/CRAM output, paired-end
 > reads and large references are not implemented yet; accuracy has not yet been
-> benchmarked against other mappers. See [`PROGRESS.md`](PROGRESS.md) for details.
+> benchmarked against other mappers. So far it has been tested only on Windows with an
+> AMD integrated GPU; other devices will be tested once the
+> feature set is complete.
 
 Most GPU-accelerated sequence aligners require NVIDIA GPUs and CUDA. mapov uses
 **Vulkan compute** instead, so it can use the GPU you actually have — AMD, Intel, Apple,
@@ -57,12 +59,19 @@ paired-end reads and long reads are on the roadmap.
   mapov runs on the CPU and produces the same results, only slower.
 - Windows / Linux: current vendor GPU drivers. macOS / iPadOS: Vulkan through MoltenVK
   (bundled).
+- To build from source: the latest stable [Rust toolchain](https://rustup.rs/). Compiled
+  shaders are included, so the [Vulkan SDK](https://vulkan.lunarg.com/) is only needed if
+  you modify shaders (then run `cargo xtask shaders`).
 
 ### Device support tiers
 
+These tiers are the **targets** mapov is designed for. Device testing is in progress: so
+far only Windows with an AMD integrated GPU has been tested. Each device class will be
+marked as tested here once it has passed mapov's correctness and performance checks.
+
 | Tier | Devices | What to expect |
 | :--- | :--- | :--- |
-| **Supported** | Android devices that launched with Android 10 or newer · iPads with an A12 chip or newer (iPad Air 3rd gen, iPad mini 5th gen, iPad 8th gen and later; M-series recommended) · Intel 6th-gen Core (Skylake) or newer · AMD Ryzen APUs · Apple Silicon Macs · discrete AMD / NVIDIA / Intel GPUs | Tested; GPU acceleration expected to work. |
+| **Supported** | Android devices that launched with Android 10 or newer · iPads with an A12 chip or newer (iPad Air 3rd gen, iPad mini 5th gen, iPad 8th gen and later; M-series recommended) · Intel 6th-gen Core (Skylake) or newer · AMD Ryzen APUs · Apple Silicon Macs · discrete AMD / NVIDIA / Intel GPUs | GPU acceleration expected to work. Tested so far: AMD Ryzen APU on Windows. |
 | **Best effort** | Older devices whose drivers report Vulkan 1.1 (e.g. Snapdragon 835 / Mali-G71/G72 devices updated to Android 9 or 10) | GPU may work; mapov falls back to a simpler kernel or the CPU if needed. |
 | **CPU only** | Devices without Vulkan 1.1 (e.g. Mali Midgard GPUs, very old integrated graphics) | Runs on the CPU. |
 
@@ -72,9 +81,6 @@ Not sure about your device? Run `mapov --list-devices`, or look it up on
 On first run, mapov tests your GPU, checks its results against the CPU, and disables any
 GPU configuration that gives wrong results; the choice is cached per device and driver.
 (Comparing GPU speed against the CPU is planned.)
-- To build from source: the latest stable [Rust toolchain](https://rustup.rs/). Compiled
-  shaders are included, so the [Vulkan SDK](https://vulkan.lunarg.com/) is only needed if
-  you modify shaders (then run `cargo xtask shaders`).
 
 ## Installation
 
@@ -133,8 +139,17 @@ The output works with standard tools such as `samtools`, `IGV` and `bcftools`.
 
 ## Contributing
 
-Architecture, coding standards and the development workflow are described in
-[`AGENTS.md`](AGENTS.md). Current tasks are tracked in [`PROGRESS.md`](PROGRESS.md).
+Issues and pull requests are welcome. Before submitting, make sure these pass:
+
+```sh
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+After editing a shader in `shaders/`, regenerate the committed SPIR-V with
+`cargo xtask shaders` (needs the Vulkan SDK). Test fixtures in `tests/data/` are generated;
+change `xtask/src/fixtures.rs` and run `cargo xtask fixtures` instead of editing them.
 
 ## License
 

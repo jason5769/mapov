@@ -1,7 +1,6 @@
 //! Pipeline stages, bounded channels, scheduler and device selection for mapov.
 //!
-//! See `AGENTS.md` §4.1 for this crate's responsibility and allowed dependencies: it
-//! works only with the traits of `mapov-core`; concrete strategies, traceback and
+//! This crate works only with the traits of `mapov-core`; concrete strategies, traceback and
 //! writers are injected by `mapov-cli` (DIP).
 //!
 //! * [`mapping`]: the reader → workers → ordered writer pipeline (§4.2).

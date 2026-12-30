@@ -1,6 +1,6 @@
 # Test fixtures
 
-Small, deterministic test data for unit, Level A and end-to-end tests (`AGENTS.md` §6).
+Small, deterministic test data for unit, Level A and end-to-end tests.
 
 **Every file here except this README is generated** by `cargo xtask fixtures` from a fixed
 seed (`xtask/src/fixtures.rs`) using a self-contained PRNG, so the bytes never depend on

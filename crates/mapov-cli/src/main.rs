@@ -1,6 +1,6 @@
 //! `mapov` command-line entry point.
 //!
-//! This is the composition root (AGENTS.md §3, DIP): the only place where concrete
+//! This is the composition root (DIP): the only place where concrete
 //! strategies, backends and I/O types are chosen and wired together.
 
 #![forbid(unsafe_code)]
@@ -207,7 +207,7 @@ fn index(reference: &Path, output: Option<PathBuf>) -> CliResult<()> {
 
 // ------------------------------------------------------------------------------- map
 
-/// The accelerator for this run, or `None` for CPU-only (AGENTS.md §4.4).
+/// The accelerator for this run, or `None` for CPU-only.
 fn accelerator(m: &MapArgs, sc: ScoringScheme) -> CliResult<Option<Box<dyn ExtensionStrategy>>> {
     if let Some(s) = &m.strategy {
         if !STRATEGIES.contains(&s.as_str()) {

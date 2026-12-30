@@ -1,5 +1,5 @@
 //! Pipeline behaviour: determinism across threads and chunk sizes, input order, bounded
-//! memory, accelerator fallbacks, and clean error propagation (`AGENTS.md` §2, §4.2).
+//! memory, accelerator fallbacks, and clean error propagation.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 

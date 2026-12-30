@@ -1,4 +1,4 @@
-//! End-to-end test (task 1.17, `AGENTS.md` §6.2): the `mapov` binary indexes the fixture
+//! End-to-end test: the `mapov` binary indexes the fixture
 //! reference and maps the fixture reads; the SAM must be byte-identical to the checked-in
 //! expected output after removing only the `@PG` command line (`CL:`), whatever the
 //! device (GPU if one is usable, otherwise CPU), thread count or output destination.
@@ -254,7 +254,7 @@ fn simulated_reads_match_expected_sam() {
     let records = parse(sam.as_bytes());
     assert_eq!(records.len(), 420, "one record per read, in input order");
 
-    // Sanity check against the simulation truth (not Level B, which is task 2.8): the
+    // Sanity check against the simulation truth (not the Level B evaluation): the
     // expected file must not bless a badly broken mapper.
     let truth = std::fs::read_to_string(repo("tests/data/reads/sim_se150.truth.tsv")).unwrap();
     let (mut correct, mut ambiguous, mut sim) = (0, 0, 0);

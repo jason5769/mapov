@@ -9,7 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-# mapov-core depends on nothing project-internal (AGENTS.md §4.1).
+# mapov-core depends on nothing project-internal.
 thiserror.workspace = true
 
 [lints]

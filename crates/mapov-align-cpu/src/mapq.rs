@@ -1,12 +1,11 @@
 //! Mapping-quality estimate.
 //!
 //! Integer arithmetic only: floating-point `ln`/`exp` may differ in the last bit between
-//! platforms' math libraries, and MAPQ is part of the byte-identical output promise
-//! (`AGENTS.md` §2.1).
+//! platforms' math libraries, and MAPQ is part of the byte-identical output promise.
 //!
-//! Model (provisional, to be calibrated against ground truth in task 2.8): with ~1 %
-//! per-base error, each extra mismatch the second-best placement needs makes it ~100×
-//! less likely, i.e. ~20 Phred units. So MAPQ grows by [`PHRED_PER_MISMATCH`] per
+//! Model (provisional, to be calibrated against ground truth in the Level B evaluation):
+//! with ~1 % per-base error, each extra mismatch the second-best placement needs makes
+//! it ~100× less likely, i.e. ~20 Phred units. So MAPQ grows by [`PHRED_PER_MISMATCH`] per
 //! mismatch-equivalent of score gap (`match + mismatch` score units), capped at
 //! [`MAX_MAPQ`]. Equal best and second-best scores (repeats) give 0.
 

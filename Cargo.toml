@@ -23,7 +23,7 @@ repository = "https://github.com/jason5769/mapov"
 publish = false
 
 [workspace.dependencies]
-# Internal crates are added here when first used as dependencies (AGENTS.md §4.1).
+# Internal crates are added here when first used as dependencies.
 mapov-core = { path = "crates/mapov-core" }
 mapov-io = { path = "crates/mapov-io" }
 mapov-index = { path = "crates/mapov-index" }
@@ -32,38 +32,38 @@ mapov-seed = { path = "crates/mapov-seed" }
 mapov-pipeline = { path = "crates/mapov-pipeline" }
 mapov-gpu = { path = "crates/mapov-gpu" }
 
-# Typed errors for library crates (AGENTS.md §5); pure Rust, proc-macro only.
+# Typed errors for library crates; pure Rust, proc-macro only.
 thiserror = "2"
 
 # gzip input; default backend is pure-Rust miniz_oxide (mobile cross-compilation).
 flate2 = "1"
 
-# SAM now, BAM/CRAM later (AGENTS.md §5: pure-Rust noodles over htslib). noodles-sam
+# SAM now, BAM/CRAM later (pure-Rust noodles over htslib). noodles-sam
 # 0.81 is the newest release compatible with rust-version 1.85; keep the three in step.
 noodles-sam = "0.81"
 noodles-core = "0.18"
 bstr = { version = "1", default-features = false, features = ["std"] }
 
-# Memory-mapped index files (AGENTS.md §2.2). Pure Rust over the OS mmap API; the one
-# unsafe call lives in mapov-index/src/mmap.rs (AGENTS.md §2.3).
+# Memory-mapped index files. Pure Rust over the OS mmap API; the one
+# unsafe call lives in mapov-index/src/mmap.rs.
 memmap2 = "0.9"
 # Checked, safe reinterpretation of mapped bytes as u64 words (alignment and length are
 # verified at runtime), so mapov-index needs no hand-written pointer casts.
 bytemuck = "1"
 
-# Raw Vulkan bindings (AGENTS.md §4.5). Without the "loaded" feature (libloading):
+# Raw Vulkan bindings. Without the "loaded" feature (libloading):
 # mapov-gpu opens the Vulkan loader itself (src/loader.rs), so the binary starts CPU-only
 # on machines without Vulkan, building never needs the Vulkan SDK, and the Windows GNU
 # toolchain needs no dlltool/assembler (libloading's raw-dylib imports do).
 ash = { version = "0.38", default-features = false, features = ["std", "debug"] }
 
-# Structured logging for library crates (AGENTS.md §5: no println! in libraries). Pure
+# Structured logging for library crates (no println! in libraries). Pure
 # Rust; the subscriber (CLI only) is built without the `ansi` feature, whose Windows
 # console crates need `dlltool` on the GNU toolchain.
 tracing = { version = "0.1", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
 
-# Level A randomized equivalence tests (AGENTS.md §6.2), dev-dependency only: pure Rust,
+# Level A randomized equivalence tests, dev-dependency only: pure Rust,
 # fixed-seed runs with shrinking to a minimal failing input. Pinned to 1.6 (rand 0.8 /
 # getrandom 0.2): 1.7+ use getrandom 0.3, whose raw-dylib imports need `dlltool` on the
 # Windows GNU toolchain. Default features off: no fork/timeout machinery needed.
@@ -74,9 +74,9 @@ missing_docs = "warn"
 unsafe_op_in_unsafe_fn = "deny"
 
 [workspace.lints.clippy]
-# AGENTS.md §2.3: every unsafe block needs a `// SAFETY:` comment.
+# Every unsafe block needs a `// SAFETY:` comment.
 undocumented_unsafe_blocks = "deny"
-# AGENTS.md §5: no unwrap/expect on fallible paths in library code.
+# No unwrap/expect on fallible paths in library code.
 unwrap_used = "warn"
 expect_used = "warn"
 print_stdout = "warn"

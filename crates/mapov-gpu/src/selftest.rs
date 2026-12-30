@@ -1,5 +1,5 @@
 //! Device smoke test: proves buffer binding, push constants, dispatch and readback work
-//! on a device before any alignment strategy is trusted on it (`AGENTS.md` §4.4).
+//! on a device before any alignment strategy is trusted on it.
 //!
 //! Written against [`GpuBackend`] only, so it runs unchanged on any backend.
 

@@ -1,7 +1,5 @@
 //! Seeding and chaining: turns reads into extension jobs for mapov.
 //!
-//! See `AGENTS.md` §4.1 for this crate's responsibility and allowed dependencies.
-//!
 //! For each read, [`Seeder::candidates`]:
 //!
 //! 1. computes the read's minimizers with the index's parameters (the shared definition in
@@ -19,7 +17,7 @@
 //!    the contig plus a band covering the chain's diagonals.
 //!
 //! The order of candidates is fully determined (score, then contig, strand, position),
-//! which keeps the final output deterministic (`AGENTS.md` §2.1). Returning more than
+//! which keeps the final output deterministic. Returning more than
 //! one candidate also gives the finalizer a second-best score for MAPQ.
 
 #![forbid(unsafe_code)]
@@ -60,7 +58,7 @@ pub struct SeedParams {
 
 impl Default for SeedParams {
     /// Tuned for Illumina-style short reads against small references (Milestone 1);
-    /// to be revisited with ground-truth measurements (task 2.8).
+    /// to be revisited with ground-truth measurements.
     fn default() -> Self {
         Self {
             max_occ: 200,

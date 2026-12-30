@@ -1,8 +1,8 @@
-//! Strategy-specific tests of `gpu-banded-i32` (task 1.12): batch splitting, the buffer
+//! Strategy-specific tests of `gpu-banded-i32`: batch splitting, the buffer
 //! ring, multi-dispatch jobs and capacity errors. Results are checked with the Level A
 //! harness; the Level A suite proper is `tests/level_a.rs`.
 //!
-//! Skipped with a message when no usable Vulkan device exists (`AGENTS.md` §6.1).
+//! Skipped with a message when no usable Vulkan device exists.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stderr)]
 

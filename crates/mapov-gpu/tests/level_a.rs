@@ -1,4 +1,4 @@
-//! Level A equivalence suite for the GPU strategies (`AGENTS.md` §6.2, task 1.13).
+//! Level A equivalence suite for the GPU strategies.
 //!
 //! Pass rule: 100% identical to the CPU reference, checked by
 //! [`mapov_align_cpu::EquivalenceChecker`] (outcome, saturation rule, traced alignment).

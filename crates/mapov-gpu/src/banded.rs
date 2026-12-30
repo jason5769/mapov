@@ -1,4 +1,4 @@
-//! First GPU extension strategy (task 1.12): banded Gotoh, exact `i32`, one GPU
+//! First GPU extension strategy: banded Gotoh, exact `i32`, one GPU
 //! invocation per job ("inter-task"). Kernel: `shaders/banded_i32.comp`.
 //!
 //! Written against [`GpuBackend`] only (DIP): it runs unchanged on any backend.
@@ -7,7 +7,7 @@
 //!
 //! `extend_batch` cuts the jobs into **sub-batches** that fit the fixed buffer capacities
 //! of [`BandedConfig`], so device memory is bounded by configuration, never by input
-//! size (`AGENTS.md` §2.2). Each sub-batch takes a buffer set from a [`BufferRing`]: the
+//! size. Each sub-batch takes a buffer set from a [`BufferRing`]: the
 //! CPU packs sub-batch N+1 while the GPU computes sub-batch N (§4.3).
 //!
 //! A sub-batch whose longest job exceeds [`BandedConfig::cells_per_dispatch`] cells per

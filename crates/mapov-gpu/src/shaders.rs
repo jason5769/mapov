@@ -90,7 +90,7 @@ pub const SMOKE_ADD: Shader = Shader {
     spirv: include_bytes!("../spirv/smoke_add.spv"),
 };
 
-/// Banded Gotoh extension, exact `i32`, one invocation per job (task 1.12). Driven by
+/// Banded Gotoh extension, exact `i32`, one invocation per job. Driven by
 /// [`crate::banded::GpuBandedI32`].
 pub const BANDED_I32: Shader = Shader {
     name: "banded_i32",

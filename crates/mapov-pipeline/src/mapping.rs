@@ -1,4 +1,4 @@
-//! The mapping pipeline (`AGENTS.md` §4.2): reader → workers (seed, extend, finalize) →
+//! The mapping pipeline: reader → workers (seed, extend, finalize) →
 //! ordered writer, connected by bounded channels.
 //!
 //! ```text

@@ -1,4 +1,4 @@
-//! Level A equivalence check (`AGENTS.md` §2.1, §6.2): any [`ExtensionStrategy`] against
+//! Level A equivalence check: any [`ExtensionStrategy`] against
 //! the CPU reference, with a 100% pass rule.
 //!
 //! One harness for every strategy and every caller: the Level A test suites of each
@@ -357,7 +357,7 @@ type FixedCase<'a> = (&'a str, Vec<u8>, Vec<u8>, Option<mapov_core::Band>);
 /// (match score >= 1), so narrow strategies must report saturation for it.
 pub const SELF_TEST_LONG_LEN: usize = 33_000;
 
-/// The built-in on-device self-test fixture (`AGENTS.md` §4.4 step 3a, §6.2): the Level A
+/// The built-in on-device self-test fixture: the Level A
 /// edge cases in miniature plus seeded random jobs. Deterministic and generated, so it
 /// ships inside the binary without data files; small enough to run at every
 /// calibration (well under a second on the CPU reference).

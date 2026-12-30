@@ -4,7 +4,7 @@
 //! (little-end first). Ambiguous positions are stored as code `0` in the words and
 //! recorded in the [`AmbiguityMask`]. Unused high bits of the last word are zero. This
 //! makes the representation **canonical**: equal sequences have equal words, so on-disk
-//! indexes built from the same input are byte-identical (`AGENTS.md` §2.1).
+//! indexes built from the same input are byte-identical.
 
 use std::ops::Range;
 

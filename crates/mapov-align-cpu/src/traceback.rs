@@ -1,6 +1,6 @@
 //! Traceback on the band → aligned segment with CIGAR and edit distance.
 //!
-//! GPU strategies return only score and end coordinates (`AGENTS.md` §2.2). The finalizer
+//! GPU strategies return only score and end coordinates. The finalizer
 //! re-runs the job here with direction recording (4 bits of state per in-band cell) and
 //! walks back from the end cell. Because this uses the same fill as the scalar oracle, it
 //! also re-derives score and end: passing the strategy's hit as `expected` turns every
@@ -17,7 +17,7 @@ use crate::dp_fill::{DirSink, fill};
 use crate::scalar::Scratch;
 
 /// Upper limit on recorded direction cells per job (1 byte each), keeping traceback
-/// memory bounded (`AGENTS.md` §2.2). Banded short-read jobs use a tiny fraction.
+/// memory bounded. Banded short-read jobs use a tiny fraction.
 pub const MAX_TRACEBACK_CELLS: u64 = 64 << 20;
 
 /// Errors from traceback.

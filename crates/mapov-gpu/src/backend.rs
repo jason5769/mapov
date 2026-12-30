@@ -1,5 +1,5 @@
-//! The project-defined GPU abstraction (`AGENTS.md` §4.5) and the ownership typestate
-//! for CPU/GPU shared memory (`AGENTS.md` §4.3).
+//! The project-defined GPU abstraction and the ownership typestate
+//! for CPU/GPU shared memory.
 //!
 //! # Ownership typestate
 //!
@@ -50,7 +50,7 @@ pub enum GpuError {
 }
 
 /// Identity and capabilities of a device. `(vendor_id, device_id, driver_version)`
-/// together with the mapov version key the calibration cache (`AGENTS.md` §4.4).
+/// together with the mapov version key the calibration cache.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct DeviceInfo {
     /// Position in the backend's device list (for `--device`).

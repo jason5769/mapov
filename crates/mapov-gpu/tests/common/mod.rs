@@ -9,7 +9,7 @@ use mapov_core::{CODE_N, ExtensionJob, ExtensionStrategy, ScoringScheme};
 use mapov_gpu::{GpuError, MemoryMode, VulkanBackend, VulkanOptions};
 
 /// Opens the default device, or returns `None` (after saying why) when the machine has no
-/// usable Vulkan device, so GPU tests pass on CI without a GPU (`AGENTS.md` §6.1).
+/// usable Vulkan device, so GPU tests pass on CI without a GPU.
 pub fn backend(memory: MemoryMode) -> Option<VulkanBackend> {
     let options = VulkanOptions {
         memory,

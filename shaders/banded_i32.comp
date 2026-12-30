@@ -3,11 +3,11 @@
 //
 // This is a transcription of the recurrence, boundaries and tie-breaking rules in
 // mapov-core/src/dp.rs, and of the CPU fill in mapov-align-cpu/src/dp_fill.rs. Any
-// difference from the CPU reference is a bug in this file (AGENTS.md §2.1); the Level A
+// difference from the CPU reference is a bug in this file; the Level A
 // equivalence tests in crates/mapov-gpu/tests/ hold it to that.
 //
 // Long jobs are split across dispatches by rows (push constants row_begin..row_end) so
-// that no single submission risks a driver timeout (AGENTS.md §4.5). The DP row state
+// that no single submission risks a driver timeout. The DP row state
 // lives in the scratch buffer and the running best end cell in the result buffer, so a
 // job continues exactly where the previous dispatch stopped.
 

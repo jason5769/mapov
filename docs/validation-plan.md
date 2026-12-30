@@ -4,16 +4,17 @@ This document is the **specification of what mapov must be validated against**: 
 real-world use cases it serves, which species each use case involves, which open
 datasets represent each species, and which tests must pass.
 
-- The *rules* for validation (Levels A/B/C, determinism, no thresholds for equivalence)
-  are in `AGENTS.md` §6. This document applies those rules to concrete data.
-- *Status* of each validation task lives in `PROGRESS.md`.
-- The machine-readable manifest (`scripts/validation/datasets.toml`, task 2.6) is generated
+- Validation has three levels. **A**: every GPU and SIMD strategy gives results identical
+  to the CPU reference aligner (no tolerance). **B**: accuracy against simulated reads whose
+  true origin is known (sensitivity, specificity, MAPQ calibration). **C**: concordance with
+  established mappers on real reads. This document applies them to concrete data.
+- The machine-readable manifest (`scripts/validation/datasets.toml`) is generated
   from this document and pins every dataset by accession + version + SHA-256.
 
 **Pinning status legend**
 - ✅ **Pinned** — exact accession is known and fixed here.
 - 📌 **To pin** — source is chosen, exact run/accession must be selected, verified (public,
-  license allows redistribution of derived results) and recorded in task 2.6 before use.
+  license allows redistribution of derived results) and recorded in the manifest before use.
 
 Every species has **(1)** a pinned reference genome, **(2)** deterministic simulated reads
 generated from that reference with a fixed seed (Level B ground truth), and **(3)** at
@@ -113,7 +114,7 @@ S315T (isoniazid); acquired genes *mecA* (*S. aureus*) and *bla*KPC (*K. pneumon
 ## 3. Tests per use case
 
 All use cases inherit Level A (exact CPU/GPU equivalence) on their datasets. Thresholds for
-Level B are set from measured baselines (`PROGRESS.md`, Validation Thresholds), never fixed
+Level B are set from measured baselines (BWA-MEM, minimap2, Bowtie2 on the same data), never fixed
 in advance.
 
 ### UC1 / UC2 — Human panels
@@ -171,4 +172,4 @@ in advance.
 pseudogenes have nowhere else to map and are placed on the target, creating false-positive
 variants. Panel-mode indexes must therefore include the panel genes **plus** their
 paralogs/pseudogenes and a decoy set, or the full genome. The "Panel-vs-genome
-consistency" test (UC1) detects violations. Decision tracked in `PROGRESS.md`.
+consistency" test (UC1) detects violations. Which of the two mapov uses is not yet decided.

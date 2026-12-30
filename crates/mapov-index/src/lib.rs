@@ -1,10 +1,8 @@
 //! Minimizer-based, memory-mappable reference index for mapov.
 //!
-//! See `AGENTS.md` §4.1 for this crate's responsibility and allowed dependencies.
-//!
 //! One index file holds everything mapping needs: contig names and lengths, the 2-bit
 //! packed reference with its ambiguity runs, and a sorted minimizer table. It is opened
-//! with [`ReferenceIndex::open`], which memory-maps it (`AGENTS.md` §2.2), so heap use
+//! with [`ReferenceIndex::open`], which memory-maps it, so heap use
 //! does not grow with the reference size apart from small per-contig metadata.
 //!
 //! # File format (version 1)
@@ -24,9 +22,9 @@
 //! | positions | 1 per entry | `contig << 40 \| pos << 1 \| reverse`, sorted per key |
 //!
 //! Building is deterministic: the same reference and parameters give a byte-identical
-//! file on every platform (`AGENTS.md` §2.1).
+//! file on every platform.
 
-// Unsafe is denied except in the reviewed mmap module (AGENTS.md §2.3).
+// Unsafe is denied except in the reviewed mmap module.
 #![deny(unsafe_code)]
 
 pub mod minimizer;

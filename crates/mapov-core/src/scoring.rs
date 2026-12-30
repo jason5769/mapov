@@ -34,7 +34,7 @@ pub enum ScoringError {
 /// including `N` vs `N`) scores `-ambiguous_penalty`.
 ///
 /// Scoring parameters are fixed when a strategy is constructed (GPU kernels bake them
-/// into specialization constants, `AGENTS.md` §4.5).
+/// into specialization constants).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ScoringScheme {
     match_score: i32,
@@ -133,7 +133,7 @@ impl ScoringScheme {
     ///
     /// Strategies with narrow arithmetic use this to decide up front whether a job can
     /// saturate, and must report [`crate::ExtensionOutcome::Saturated`] rather than a
-    /// wrapped or clamped score (`AGENTS.md` §6.2).
+    /// wrapped or clamped score.
     pub const fn max_score(&self, query_len: usize) -> i64 {
         query_len as i64 * self.match_score as i64
     }

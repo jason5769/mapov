@@ -1,4 +1,4 @@
-//! Strategy selection for an accelerator device (`AGENTS.md` §4.4):
+//! Strategy selection for an accelerator device:
 //!
 //! 1. **Filter** — drop strategies whose [`Requirements`] the device does not meet.
 //! 2. **Validate** — run each remaining strategy's on-device self-test (the Level A

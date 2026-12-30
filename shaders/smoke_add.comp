@@ -1,7 +1,7 @@
 #version 450
 // Device smoke test: out[i] = in[i] + addend.
 //
-// Not an alignment kernel. Used by the Vulkan backend's self-test (PROGRESS.md task 1.10)
+// Not an alignment kernel. Used by the Vulkan backend's self-test
 // to prove that buffer binding, push constants, dispatch and readback work on a device
 // before any alignment strategy is trusted on it.
 

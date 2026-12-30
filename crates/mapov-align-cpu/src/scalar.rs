@@ -1,5 +1,5 @@
-//! The scalar CPU strategy: the reference implementation and test oracle
-//! (`AGENTS.md` §2.1). Exact `i32` arithmetic, so it never saturates.
+//! The scalar CPU strategy: the reference implementation and test oracle.
+//! Exact `i32` arithmetic, so it never saturates.
 
 use mapov_core::{
     ExtensionHit, ExtensionJob, ExtensionOutcome, ExtensionStrategy, NtCode, Requirements,

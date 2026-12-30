@@ -9,7 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-# Allowed directions (AGENTS.md §4.1): core, io, index, seed. Never align-cpu or gpu:
+# Allowed directions: core, io, index, seed. Never align-cpu or gpu:
 # concrete strategies are injected by mapov-cli.
 mapov-core.workspace = true
 mapov-index.workspace = true

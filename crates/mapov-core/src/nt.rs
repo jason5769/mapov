@@ -2,8 +2,8 @@
 //! classification.
 //!
 //! Only `A`, `C`, `G`, `T` get a 2-bit code. Every IUPAC ambiguity code (including `N`)
-//! is tracked out-of-band by [`crate::AmbiguityMask`] instead of widening the encoding
-//! (`AGENTS.md` §2.2). `U` is read as `T` so RNA references can be indexed directly.
+//! is tracked out-of-band by [`crate::AmbiguityMask`] instead of widening the encoding.
+//! `U` is read as `T` so RNA references can be indexed directly.
 
 /// A definite nucleotide. The discriminant is its 2-bit code.
 ///

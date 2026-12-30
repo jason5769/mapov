@@ -1,4 +1,4 @@
-//! Vulkan implementation of [`GpuBackend`] via `ash` (`AGENTS.md` §4.5).
+//! Vulkan implementation of [`GpuBackend`] via `ash`.
 //!
 //! * The Vulkan loader is opened at runtime: without it, [`VulkanBackend::new`] returns
 //!   [`GpuError::Unavailable`] and mapov runs CPU-only.

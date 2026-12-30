@@ -1,5 +1,4 @@
-//! Extension jobs, their results, and the strategy traits the pipeline depends on
-//! (`AGENTS.md` §3, §4.4).
+//! Extension jobs, their results, and the strategy traits the pipeline depends on.
 //!
 //! Two narrow traits instead of one wide one (ISP): [`ExtensionStrategy`] does the work,
 //! [`StrategyRequirements`] lets device selection filter strategies before calibration.
@@ -123,7 +122,7 @@ pub enum StrategyError {
 
 /// Computes extension results for batches of jobs.
 ///
-/// Substitutability (LSP, `AGENTS.md` §2.1): for the same jobs and scoring scheme every
+/// Substitutability (LSP): for the same jobs and scoring scheme every
 /// implementation returns identical outcomes, except that a narrow strategy may return
 /// [`ExtensionOutcome::Saturated`] where a wider one returns a hit.
 ///
@@ -164,8 +163,8 @@ pub struct CpuCapabilities {
     pub neon: bool,
 }
 
-/// GPU features relevant to strategy selection, as queried from the driver
-/// (`AGENTS.md` §4.4). Defined here, not in `mapov-gpu`, so that device selection in the
+/// GPU features relevant to strategy selection, as queried from the driver.
+/// Defined here, not in `mapov-gpu`, so that device selection in the
 /// pipeline can filter strategies without depending on any GPU API.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct GpuCapabilities {
@@ -288,7 +287,7 @@ impl Requirements {
     }
 }
 
-/// Declares what a strategy needs from its device (`AGENTS.md` §4.4, step 2).
+/// Declares what a strategy needs from its device.
 pub trait StrategyRequirements {
     /// The strategy's requirements.
     fn requirements(&self) -> Requirements;

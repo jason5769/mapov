@@ -1,8 +1,7 @@
 //! SAM output via `noodles-sam`.
 //!
 //! Output is deterministic: header lines and fields are written in a fixed order, and the
-//! only run-dependent text is the `@PG` `CL` (command line) field, which tests ignore
-//! (`AGENTS.md` §6.2).
+//! only run-dependent text is the `@PG` `CL` (command line) field, which tests ignore.
 
 use std::io::Write;
 use std::num::NonZeroUsize;

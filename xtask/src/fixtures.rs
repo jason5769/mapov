@@ -1,4 +1,4 @@
-//! Deterministic test-fixture generator (`cargo xtask fixtures`), PROGRESS.md task 0.5.
+//! Deterministic test-fixture generator (`cargo xtask fixtures`).
 //!
 //! Every file under `tests/data/` except `README.md` is generated here from a fixed seed
 //! with a self-contained PRNG (SplitMix64), so the bytes never change with dependency or
@@ -287,7 +287,7 @@ fn simulated_reads(r: &Reference) -> (Vec<u8>, Vec<u8>) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Mapping-level edge-case reads (AGENTS.md §6.2)
+// Mapping-level edge-case reads
 // ---------------------------------------------------------------------------------------
 
 struct EdgeRead {

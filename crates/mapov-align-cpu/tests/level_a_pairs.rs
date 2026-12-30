@@ -1,4 +1,4 @@
-//! Oracle results for the Level A pair fixtures (`tests/data/pairs/`, `AGENTS.md` §6.2).
+//! Oracle results for the Level A pair fixtures (`tests/data/pairs/`).
 //!
 //! Two layers:
 //!
@@ -8,7 +8,7 @@
 //! 2. **Golden file** `tests/golden/edge_pairs.expected.tsv`: every pair × scoring scheme ×
 //!    mode × band, with score, start/end coordinates, CIGAR and NM. It pins the oracle's
 //!    behaviour (any change to the DP semantics shows up as a diff to review) and is the
-//!    expected output other strategies are held to in task 1.13.
+//!    expected output other strategies are held to by the Level A equivalence suite.
 //!
 //! Regenerate the golden file after an intended change with
 //! `MAPOV_BLESS=1 cargo test -p mapov-align-cpu --test level_a_pairs`, review the diff,

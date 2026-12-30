@@ -1,5 +1,4 @@
-//! A fixed ring of buffer sets, so the CPU fills batch N+1 while the GPU runs batch N
-//! (`AGENTS.md` §4.3, point 4).
+//! A fixed ring of buffer sets, so the CPU fills batch N+1 while the GPU runs batch N.
 //!
 //! Every set is always in exactly one place: **free** (host-owned, inside the ring) or
 //! **pending** (moved into a [`Submission`], unreachable until its fence is waited on).

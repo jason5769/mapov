@@ -1,7 +1,7 @@
-//! The only `unsafe` code in `mapov-index` (`AGENTS.md` §2.3, decision 2026-12-27):
+//! The only `unsafe` code in `mapov-index`:
 //! memory-mapping an index file read-only.
 //!
-//! Mapping keeps index memory out of the heap (`AGENTS.md` §2.2): the OS pages in only
+//! Mapping keeps index memory out of the heap: the OS pages in only
 //! what lookups touch and can drop clean pages under pressure, which matters on tablets.
 
 #![allow(unsafe_code)]

@@ -1,5 +1,5 @@
 //! Tests of the Level A harness itself: it must catch every kind of difference,
-//! including a silently wrapped 16-bit score (`AGENTS.md` §6.2), and print the input.
+//! including a silently wrapped 16-bit score, and print the input.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 

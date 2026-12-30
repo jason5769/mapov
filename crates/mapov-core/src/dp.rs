@@ -1,7 +1,7 @@
 //! The one definition of the extension DP and its tie-breaking rules.
 //!
 //! Every [`crate::ExtensionStrategy`] — CPU scalar, CPU SIMD, any GPU kernel — must
-//! compute exactly what this module specifies (`AGENTS.md` §2.1). CPU strategies call
+//! compute exactly what this module specifies. CPU strategies call
 //! the selection functions below directly; GPU shaders re-implement them and are held to
 //! them by the Level A equivalence suite.
 //!

@@ -25,7 +25,7 @@ use sha2::{Digest, Sha256};
 
 mod fixtures;
 
-/// Vulkan version the SPIR-V targets. Must match the project minimum (AGENTS.md §2.4).
+/// Vulkan version the SPIR-V targets. Must match the project minimum.
 const TARGET_ENV: &str = "vulkan1.1";
 
 type Result<T> = std::result::Result<T, String>;

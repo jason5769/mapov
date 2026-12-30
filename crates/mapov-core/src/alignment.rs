@@ -143,8 +143,7 @@ impl AlignedSegment {
 /// Error from a [`Traceback`] implementation.
 pub type TracebackFailure = Box<dyn std::error::Error + Send + Sync + 'static>;
 
-/// Turns an extension result into an aligned segment (the finalizer's traceback,
-/// `AGENTS.md` §4.2).
+/// Turns an extension result into an aligned segment (the finalizer's traceback).
 ///
 /// Defined here so the pipeline can finalize alignments without depending on a concrete
 /// aligner (DIP, §3); the CPU implementation lives in `mapov-align-cpu` and is injected
@@ -161,7 +160,7 @@ pub trait Traceback: Send {
 
 /// Writes one output record per read, in the order given.
 ///
-/// The pipeline depends on this trait only (DIP, `AGENTS.md` §3); the SAM/BAM/CRAM
+/// The pipeline depends on this trait only (DIP); the SAM/BAM/CRAM
 /// implementations live in `mapov-io` and are injected by the CLI.
 pub trait RecordWriter {
     /// Writer-specific error.

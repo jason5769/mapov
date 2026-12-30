@@ -1,11 +1,11 @@
 //! Streaming FASTA/FASTQ reader (plain or gzip-compressed).
 //!
 //! Records are produced one at a time, so memory is bounded by the largest single record,
-//! never by file size (`AGENTS.md` §2.2). FASTA sequence lines are fed to the 2-bit packer
+//! never by file size. FASTA sequence lines are fed to the 2-bit packer
 //! in buffer-sized chunks, so even a single-line chromosome is never held as text.
 //!
-//! Every malformed-input error names the source, the line and the record (`AGENTS.md`
-//! §5: no panics on malformed input).
+//! Every malformed-input error names the source, the line and the record (no panics on
+//! malformed input).
 
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
