@@ -6,3 +6,5 @@
 *.spv binary
 # Test fixtures are compared byte-for-byte by `cargo xtask fixtures --check`; never convert.
 tests/data/** -text
+# Expected end-to-end SAM, compared byte-for-byte; never convert line endings.
+crates/mapov-cli/tests/golden/** -text
